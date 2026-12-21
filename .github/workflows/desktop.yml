@@ -136,6 +136,9 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
         run: npm run dist:${{ matrix.platform }} -- --${{ matrix.arch }}
+      - name: Normalize Linux x64 AppImage name
+        if: matrix.platform == 'linux' && matrix.arch == 'x64'
+        run: mv release/Path-Converter-Linux-x86_64.AppImage release/Path-Converter-Linux-x64.AppImage
       - uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
