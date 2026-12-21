@@ -6,7 +6,7 @@ export default function useHistory(notify) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
     } catch (storageError) {
-      notify('History could not be saved in this browser.');
+      notify('History could not be saved on this device.');
     }
   }, [history, notify]);
 

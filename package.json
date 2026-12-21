@@ -1,7 +1,7 @@
 {
   "name": "path-converter",
-  "version": "1.0.0",
-  "description": "An offline Windows, Unix and WSL path converter for desktop and browser",
+  "version": "1.0.1",
+  "description": "An offline desktop app for converting Windows, Unix and WSL paths",
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "npm run build && electron .",

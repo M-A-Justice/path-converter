@@ -107,7 +107,7 @@ const HistoryPanel = ({ history, onCopy, onDelete, onClear, onReorder, onNotify 
           </span>
           <h3>A little history goes a long way.</h3>
           <p>Your converted paths will be saved here, ready when you need them.</p>
-          <span>Only in this browser. Always in your control.</span>
+          <span>Saved on your device. Always in your control.</span>
         </div>
       )}
     </section>

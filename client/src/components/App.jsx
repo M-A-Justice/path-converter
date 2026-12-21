@@ -48,7 +48,7 @@ const App = () => {
           />
           <div className="privacy">
             <Icon name="shield" size={16} />
-            <span>Your paths stay yours. All conversions happen in your browser.</span>
+            <span>Your paths stay yours. All conversions happen on your device.</span>
           </div>
         </main>
         <footer>

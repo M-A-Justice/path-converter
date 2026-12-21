@@ -1,6 +1,6 @@
 ﻿# Path Converter
 
-An offline desktop and browser utility for converting file and folder paths between Windows, Unix, and WSL notation. The Electron app runs locally without an HTTP server or a separate Node.js installation for users.
+An offline desktop app for converting file and folder paths between Windows, Unix, and WSL notation. All conversions happen on your device, and saved paths stay local. The Electron app runs without an HTTP server or a separate Node.js installation for users.
 
 ## Download
 
@@ -84,7 +84,7 @@ npm run dist:linux  # Linux .AppImage and .tar.gz
 
 Builds are written to `release/` with stable names matching the direct download links. By default, local builds use the host CPU architecture; append `-- --x64` or `-- --arm64` to choose it. macOS packages must be built on macOS. `npm run pack:desktop` produces an unpacked build for local testing. `npm run smoke:desktop` checks the real Electron renderer, conversion, clipboard, and persisted settings after building the UI.
 
-The Windows portable launcher extracts its runtime when opened. Preferences and history are kept in the user's app-data directory, separately from browser history and downloaded packages. Automatic updates are not configured.
+The Windows portable launcher extracts its runtime when opened. Preferences and history are kept in the user's app-data directory, separately from downloaded packages. Automatic updates are not configured.
 
 ### Release process
 
@@ -139,7 +139,7 @@ Conversion and history stay in the local renderer. History stores up to 100 rece
 
 Drag the terminal (`>_`) handle on the left of a history row to move it. The handle works with a mouse or touch and stays visible on small screens. You can also focus the handle with Tab and use Arrow Up or Arrow Down to move the path; keyboard moves are announced through the status message. Copy, delete, and text selection work independently of the drag handle.
 
-Your order is saved in the current desktop or browser profile and restored when you return. While searching, reordering changes only the matching paths within their existing history positions; hidden paths stay in place. New conversions still appear first.
+Your order is saved locally in your app profile and restored when you return. While searching, reordering changes only the matching paths within their existing history positions; hidden paths stay in place. New conversions still appear first.
 
 ## Appearance
 
@@ -149,9 +149,9 @@ Use the **Theme** selector in the header:
 - **Light**: always uses the light palette.
 - **Dark**: always uses the dark palette.
 
-Your choice is saved in the current desktop or browser profile under the separate `path-converter.theme.v1` local storage key and synchronized between open tabs. Choose System to return to automatic detection. Clearing conversion history keeps your theme preference. If browser storage is unavailable, the choice lasts for the current page session.
+Your choice is saved locally in your app profile under the separate `path-converter.theme.v1` local storage key. Choose System to return to automatic detection. Clearing conversion history keeps your theme preference. If local storage is unavailable, the choice lasts for the current session.
 
-The theme is applied before the app renders to avoid a flash of the wrong background. Both palettes cover forms, results, history, help, notifications, focus indicators, and browser form controls. To customize colors, edit the shared CSS variables in `public/theme.css`.
+The theme is applied before the app renders to avoid a flash of the wrong background. Both palettes cover forms, results, history, help, notifications, focus indicators, and form controls. To customize colors, edit the shared CSS variables in `public/theme.css`.
 
 ## Conversion rules
 
