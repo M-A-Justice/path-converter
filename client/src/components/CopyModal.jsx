@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React from 'react';
 import {
   CopyModalMain,
@@ -36,12 +35,8 @@ const CopyModal = (props) => {
           </CopyModalClose>
         </ButtonContainer>
         <CopyModalInfo>
-          <CopyModalPath>
-            {path}
-          </CopyModalPath>
-          <CopyModalText>
-            Successfully copied to clipboard!
-          </CopyModalText>
+          <CopyModalPath>{path}</CopyModalPath>
+          <CopyModalText>Successfully copied to clipboard!</CopyModalText>
         </CopyModalInfo>
       </CopyModalMain>
     </CopyModalBody>

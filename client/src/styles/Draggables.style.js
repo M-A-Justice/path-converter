@@ -8,7 +8,7 @@ export const Swappable = styled.div`
   margin: 1%;
   overflow: hidden;
   white-space: nowrap;
-  box-shadow: 3px 3px 3px rgb(0, 0, 0, 0.25);;
+  box-shadow: 3px 3px 3px rgb(0, 0, 0, 0.25);
   cursor: pointer;
   max-height: 110px;
 `;
@@ -18,7 +18,7 @@ export const TrashContainer = styled.button`
   width: 10%;
   height: 100%;
   border: none;
-  background-color: #7D8597;
+  background-color: #7d8597;
   justify-content: center;
   align-items: center;
   cursor: pointer;
@@ -30,7 +30,7 @@ export const PathContainer = styled.div`
   width: 84%;
   word-break: break-word;
   padding: 3%;
-  background-color: #7D8597;
+  background-color: #7d8597;
 `;
 
 export const TrashCan = styled(Trash)`

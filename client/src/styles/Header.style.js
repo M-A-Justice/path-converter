@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 
 export const NavBar = styled.div`
-  background-color: #33415C;
+  background-color: #33415c;
   border-bottom: 4px solid #001233;
   display: flex;
   flex-direction: row;
@@ -17,11 +17,11 @@ export const TitleContainer = styled.div`
 `;
 
 export const TitleUpper = styled.div`
-  color: #979DAC;
+  color: #979dac;
 `;
 
 export const TitleLower = styled.div`
-  color: #979DAC;
+  color: #979dac;
 `;
 
 export const InstructContainer = styled.div`
@@ -33,12 +33,12 @@ export const InstructContainer = styled.div`
 `;
 
 export const InstructionHover = styled.div`
-  background-color: #0466C8;
+  background-color: #0466c8;
   width: 50%;
   height: 30%;
   border-radius: 50%;
   text-align: center;
-  border: 4px solid #ADB5FF;
+  border: 4px solid #adb5ff;
   font-size: 1.6vmax;
   z-index: 3;
 

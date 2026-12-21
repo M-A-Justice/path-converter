@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React from 'react';
 import { Form, Input } from '../styles/PathForm.stlye';
 
@@ -32,7 +31,13 @@ class PathForm extends React.Component {
     const { value } = this.state;
     return (
       <Form onSubmit={this.handleSubmit}>
-        <Input type="text" id="path" placeholder="Please enter a file path!" value={value} onChange={this.handleChange} />
+        <Input
+          type="text"
+          id="path"
+          placeholder="Please enter a file path!"
+          value={value}
+          onChange={this.handleChange}
+        />
       </Form>
     );
   }

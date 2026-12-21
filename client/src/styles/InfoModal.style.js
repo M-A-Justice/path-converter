@@ -7,13 +7,13 @@ export const InfoModalBody = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: rgba(0, 18, 51, 0.40);
+  background-color: rgba(0, 18, 51, 0.4);
   backdrop-filter: blur(3px);
   z-index: 2;
 `;
 
 export const InfoModalMain = styled.div`
-  background-color: #979DAC;
+  background-color: #979dac;
   border: 3px solid #001845;
   filter: drop-shadow(3px 3px 4px rgba(0, 0, 0, 0.25));
 `;

@@ -1,0 +1,190 @@
+﻿name: Desktop releases
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing version tag to build (leave empty for a branch preview)
+        type: string
+        default: ''
+      publish:
+        description: Publish all platform downloads as a GitHub Release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-${{ inputs.release_tag || github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run check
+      - name: Validate release tag and source commit
+        id: version
+        env:
+          PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+          RELEASE_TAG: ${{ inputs.release_tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const tag = process.env.RELEASE_TAG;
+          if (process.env.PUBLISH === 'true') {
+            const version = require('./package.json').version;
+            if (tag !== `v${version}`) throw new Error(`Publishing requires the existing tag v${version}`);
+            const tagged = execFileSync('git', ['rev-parse', `refs/tags/${tag}^{commit}`], { encoding: 'utf8' }).trim();
+            const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+            if (tagged !== head) throw new Error('The release tag must point to the tested source commit');
+          }
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `tag=${tag}\n`);
+          NODE
+
+  build:
+    needs: validate
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: win
+            arch: x64
+            runner: windows-latest
+          - platform: win
+            arch: arm64
+            runner: windows-11-arm
+          - platform: mac
+            arch: x64
+            runner: macos-15-intel
+          - platform: mac
+            arch: arm64
+            runner: macos-15
+          - platform: linux
+            arch: x64
+            runner: ubuntu-22.04
+          - platform: linux
+            arch: arm64
+            runner: ubuntu-22.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Linux desktop test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2
+      - run: npm run test:components
+      - run: npm run build
+      - name: Smoke test native desktop app
+        if: runner.os != 'Linux'
+        run: npm run smoke:desktop
+      - name: Smoke test Linux desktop app
+        if: runner.os == 'Linux'
+        run: xvfb-run -a npm run smoke:desktop
+      - name: Prepare optional Apple notarization key
+        if: runner.os == 'macOS'
+        env:
+          APPLE_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const path = require('node:path');
+          if (process.env.APPLE_KEY_BASE64) {
+            const file = path.join(process.env.RUNNER_TEMP, 'AuthKey.p8');
+            fs.writeFileSync(file, Buffer.from(process.env.APPLE_KEY_BASE64, 'base64'), { mode: 0o600 });
+            fs.appendFileSync(process.env.GITHUB_ENV, `APPLE_API_KEY=${file}\n`);
+          }
+          NODE
+      - name: Build platform downloads
+        env:
+          CSC_LINK: ${{ matrix.platform == 'mac' && secrets.MACOS_CERTIFICATE || '' }}
+          CSC_KEY_PASSWORD: ${{ matrix.platform == 'mac' && secrets.MACOS_CERTIFICATE_PASSWORD || '' }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: npm run dist:${{ matrix.platform }} -- --${{ matrix.arch }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.dmg
+            release/*.zip
+            release/*.AppImage
+            release/*.tar.gz
+
+  publish:
+    if: github.event_name == 'push' || inputs.publish
+    needs: [validate, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          path: release
+          merge-multiple: true
+      - name: Publish the complete set of downloads
+        uses: actions/github-script@v7
+        env:
+          RELEASE_TAG: ${{ needs.validate.outputs.tag }}
+        with:
+          script: |
+            const fs = require('node:fs/promises');
+            const path = require('node:path');
+            const { prepareReleaseAssets } = require('./scripts/release-assets.cjs');
+            const files = await prepareReleaseAssets('release');
+            const { owner, repo } = context.repo;
+            const tag = process.env.RELEASE_TAG;
+            let release;
+            try {
+              release = (await github.rest.repos.getReleaseByTag({ owner, repo, tag })).data;
+              if (!release.draft) throw new Error('This release is already published; create a new version instead of replacing public downloads.');
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              release = (await github.rest.repos.createRelease({
+                owner, repo, tag_name: tag, name: `Path Converter ${tag}`,
+                draft: true, prerelease: tag.includes('-'),
+                body: 'Download the package for your operating system and CPU. No source checkout, Node.js, or build is required.\n\nWindows: portable .exe. macOS: .dmg or .zip (Apple Silicon: arm64; Intel: x64). Linux: .AppImage or .tar.gz.\n\nSHA256SUMS.txt contains file checksums. Windows builds are unsigned; macOS builds are ad-hoc signed unless the maintainer configured Developer ID signing and notarization. Automatic updates are not configured.',
+              })).data;
+            }
+            for (const name of files) {
+              const old = release.assets.find(asset => asset.name === name);
+              if (old) await github.rest.repos.deleteReleaseAsset({ owner, repo, asset_id: old.id });
+              const file = path.join('release', name);
+              const data = await fs.readFile(file);
+              const uploaded = await github.rest.repos.uploadReleaseAsset({
+                owner, repo, release_id: release.id, name, data,
+                headers: { 'content-type': name.endsWith('.txt') ? 'text/plain' : 'application/octet-stream' },
+              });
+              if (uploaded.data.size !== data.length) throw new Error(`Upload size mismatch: ${name}`);
+            }
+            await github.rest.repos.updateRelease({ owner, repo, release_id: release.id, draft: false, make_latest: tag.includes('-') ? 'false' : 'true' });

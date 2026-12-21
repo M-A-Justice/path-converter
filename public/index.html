@@ -1,21 +1,27 @@
-<!DOCTYPE html>
-<html lang="en" style="height: 100%; overflow: hidden; background-color: gainsboro;">
+﻿<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="preconnect" href="https://fonts.gstatic.com">
-    <link href="https://fonts.googleapis.com/css2?family=Sarpanch&display=swap" rel="stylesheet">
-    <style type="text/css">
-      .sortable {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        justify-items: center;
-      }
-    </style>
-    <title>Path Converter</title>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f8fa" />
+    <meta
+      name="description"
+      content="A simple, private Windows, Unix and WSL path converter. Convert file paths instantly, copy results, and keep a local conversion history."
+    />
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/theme.css" />
+    <title>Path Converter — Different systems. Same destination.</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%232563eb'/%3E%3Cpath d='m16 20 12 12-12 12m18 0h14' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E"
+    />
   </head>
-  <body style="height: 100%; margin: 0px; background-color: #0466C8;">
-    <div id="app" style="height: 100%;"></div>
-    <script src="dist/bundle.js"></script>
+  <body>
+    <div id="app"></div>
+    <script src="/dist/bundle.js"></script>
   </body>
 </html>

@@ -1,0 +1,50 @@
+/* Shared color tokens; resolved before the app renders. */
+:root {
+  --page: #f7f8fa;
+  --text: #202a38;
+  --muted: #657183;
+  --subtle: #8a94a3;
+  --border: #e5e8ed;
+  --surface: white;
+  --inset: #f2f4f7;
+  --input: #fcfdfe;
+  --accent: #2866d8;
+  --code: #34465f;
+  --accent-soft: #edf3ff;
+  --accent-border: #d8e3f3;
+  --success: #658375;
+  --success-bg: #f0f8f3;
+  --success-border: #e3efe7;
+  --danger: #bf4e55;
+  --focus: #93b9ff;
+  --selection: #dce9ff;
+  --on-primary: #fff;
+  color-scheme: light;
+  background: var(--page);
+  color: var(--text);
+}
+:root[data-theme='dark'] {
+  --page: #101722;
+  --text: #e2e9f3;
+  --muted: #b3bfd0;
+  --subtle: #93a3b9;
+  --border: #303e52;
+  --surface: #192332;
+  --inset: #141e2c;
+  --input: #111b29;
+  --accent: #87b3ff;
+  --code: #b5cff4;
+  --accent-soft: #1b2c46;
+  --accent-border: #36547d;
+  --success: #9fcdb0;
+  --success-bg: #1b3129;
+  --success-border: #335344;
+  --danger: #ff9ca7;
+  --focus: #91b8ff;
+  --selection: #34517b;
+  color-scheme: dark;
+}
+body {
+  background: var(--page);
+  color: var(--text);
+}

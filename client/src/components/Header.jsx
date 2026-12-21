@@ -1,4 +1,3 @@
-/* eslint-disable react/prop-types */
 import React from 'react';
 import {
   NavBar,
@@ -22,12 +21,8 @@ const Header = (props) => {
   return (
     <NavBar>
       <TitleContainer>
-        <TitleUpper>
-          /Path/
-        </TitleUpper>
-        <TitleLower>
-          C:\onverter
-        </TitleLower>
+        <TitleUpper>/Path/</TitleUpper>
+        <TitleLower>C:\onverter</TitleLower>
       </TitleContainer>
       <InstructContainer>
         <InstructionHover onMouseEnter={handleHover} onMouseLeave={handleHover}>

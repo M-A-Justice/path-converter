@@ -3,7 +3,7 @@ import { CloseOutline } from '@styled-icons/evaicons-outline/CloseOutline';
 
 export const CopyModalBody = styled.div`
   display: flex;
-  background-color: rgba(0, 18, 51, 0.40);
+  background-color: rgba(0, 18, 51, 0.4);
   z-index: 3;
   position: fixed;
   height: 100%;
@@ -15,7 +15,7 @@ export const CopyModalBody = styled.div`
 `;
 
 export const CopyModalMain = styled.div`
-  background-color: #979DAC;
+  background-color: #979dac;
   position: relative;
   height: fit-content;
   max-width: 565px;
@@ -45,11 +45,10 @@ export const CopyModalInfo = styled.div`
   flex-direction: column;
   align-items: center;
   margin: 0px 34px;
-  color: #33415C;
+  color: #33415c;
 `;
 
-export const CopyModalPath = styled.div`
-`;
+export const CopyModalPath = styled.div``;
 
 export const CopyModalText = styled.div`
   margin-top: 20px;
@@ -57,5 +56,5 @@ export const CopyModalText = styled.div`
 
 export const Exit = styled(CloseOutline)`
   height: 36px;
-  color: #33415C;
+  color: #33415c;
 `;

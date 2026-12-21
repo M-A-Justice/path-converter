@@ -1,22 +1,9 @@
-/* eslint-disable no-console */
-/* eslint-disable react/prop-types */
 import React from 'react';
 import { ReactSortable } from 'react-sortablejs';
-import {
-  Swappable,
-  TrashContainer,
-  PathContainer,
-  TrashCan,
-} from '../styles/Draggables.style';
+import { Swappable, TrashContainer, PathContainer, TrashCan } from '../styles/Draggables.style';
 
 const Draggables = (props) => {
-  const {
-    paths,
-    setPaths,
-    openCopy,
-    setOpenCopy,
-    setPath,
-  } = props;
+  const { paths, setPaths, openCopy, setOpenCopy, setPath } = props;
 
   const handleClick = (e) => {
     let data = e.target.parentNode;
@@ -68,7 +55,8 @@ const Draggables = (props) => {
     if (e.target.parentNode.className.includes('new-copy') && e.target.nodeName === 'DIV') {
       const filePath = e.target.textContent;
       setPath(filePath);
-      navigator.clipboard.writeText(filePath)
+      navigator.clipboard
+        .writeText(filePath)
         .then(() => {
           const toOpenCopy = !openCopy;
           setOpenCopy(toOpenCopy);
@@ -89,10 +77,13 @@ const Draggables = (props) => {
       delay={2}
     >
       {paths.map((path) => (
-        <Swappable className="new-copy" key={path.id} onDragEnd={handleRelease} onClick={handleCopy}>
-          <PathContainer>
-            {path.path}
-          </PathContainer>
+        <Swappable
+          className="new-copy"
+          key={path.id}
+          onDragEnd={handleRelease}
+          onClick={handleCopy}
+        >
+          <PathContainer>{path.path}</PathContainer>
           <TrashContainer onClick={handleClick}>
             <TrashCan />
           </TrashContainer>

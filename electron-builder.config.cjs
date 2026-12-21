@@ -1,0 +1,44 @@
+﻿const macSigning = Boolean(process.env.CSC_LINK);
+const notarize = Boolean(
+  process.env.APPLE_API_KEY && process.env.APPLE_API_KEY_ID && process.env.APPLE_API_ISSUER,
+);
+
+module.exports = {
+  appId: 'local.pathconverter.desktop',
+  productName: 'Path Converter',
+  directories: { output: 'release' },
+  files: [
+    'desktop/**/*',
+    'public/index.html',
+    'public/theme.js',
+    'public/theme.css',
+    'public/dist/bundle.js',
+    'package.json',
+  ],
+  asar: true,
+  npmRebuild: false,
+  win: {
+    target: ['portable'],
+    artifactName: 'Path-Converter-Windows-${arch}.${ext}',
+    icon: 'desktop/icon.ico',
+    signExecutable: false,
+  },
+  mac: {
+    target: ['dmg', 'zip'],
+    artifactName: 'Path-Converter-macOS-${arch}.${ext}',
+    category: 'public.app-category.developer-tools',
+    icon: 'desktop/icon.icns',
+    identity: macSigning ? undefined : '-',
+    hardenedRuntime: true,
+    entitlements: 'desktop/entitlements.mac.plist',
+    entitlementsInherit: 'desktop/entitlements.mac.plist',
+    notarize,
+  },
+  linux: {
+    target: ['AppImage', 'tar.gz'],
+    artifactName: 'Path-Converter-Linux-${arch}.${ext}',
+    executableName: 'path-converter',
+    category: 'Utility',
+    icon: 'desktop/icon.png',
+  },
+};

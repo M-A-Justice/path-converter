@@ -11,13 +11,13 @@ export const Input = styled.input`
   height: 40%;
   border-radius: 10px;
   text-align: center;
-  background: #979DAC;
-  border: 5px solid #33415C;
+  background: #979dac;
+  border: 5px solid #33415c;
   filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.25));
-  color: #33415C;
+  color: #33415c;
   font-size: 1vmax;
   ::placeholder {
-    color: #33415C;
+    color: #33415c;
     font-family: Sarpanch;
     font-size: 1vmax;
   }

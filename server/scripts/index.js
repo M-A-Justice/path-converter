@@ -1,173 +1,106 @@
-/* eslint-disable no-param-reassign */
-/* eslint-disable max-len */
+﻿/** Convert notation only: paths are never resolved or accessed on disk. */
 
-/* Input:
-  Windows filepaths
+// Only the prefix identifies a Windows drive. Separators identify relative paths.
+const WINDOWS_DRIVE = /^[a-z]:/i;
+// Match one complete drive component, not /mnt/data or /mnt/c-backup.
+// The boundary is a lookahead so the following slash stays in the output.
+const WSL_DRIVE = /^\/mnt\/([a-z])(?=\/|$)/;
+const URL_SCHEME = /^[a-z][a-z\d+.-]*:\/\//i;
+// eslint-disable-next-line no-control-regex -- Reject control characters in user input intentionally.
+const CONTROL_CHARACTER = /[\x00-\x1f]/;
+const WINDOWS_UNSUPPORTED = /[<>:"|?*]/;
 
-  [C:]\Documents\Newsletters\Summer2018.pdf           An absolute file path from the root of drive C:
-  [A-Z]:
+const normalizeInput = (value) => {
+  if (typeof value !== 'string') {
+    throw new Error('Please enter a file or folder path.');
+  }
 
-  [\Program Files]\Custom Utilities\StringFinder.exe  An absolute path from the root of the current drive.
-  \\[\w\s-.]+
+  let input = value.trim();
 
-  [2018]\January.xlsx                                A relative path to a file in a subdirectory of the current directory.
-  [\w\s-.]+
+  if (
+    (input.startsWith('"') && input.endsWith('"')) ||
+    (input.startsWith("'") && input.endsWith("'"))
+  ) {
+    input = input.slice(1, -1);
+  }
+  if (!input) {
+    throw new Error('Please enter a file or folder path.');
+  }
+  if (CONTROL_CHARACTER.test(input)) {
+    throw new Error('Enter one path at a time, without line breaks.');
+  }
+  if (URL_SCHEME.test(input)) {
+    throw new Error('Enter a file path rather than a URL.');
+  }
+  return input;
+};
 
-  [..]\Publications\TravelBrochure.pdf              A relative path to file in a directory that is a peer of the current directory.
-  ..
+// Check Unix-rooted paths before backslashes: backslashes can be Unix filename characters.
+const detectNormalizedPath = (input) => {
+  if (WINDOWS_DRIVE.test(input)) {
+    return 'windows';
+  }
+  if (WSL_DRIVE.test(input)) {
+    return 'wsl';
+  }
+  if (input.startsWith('/') || input.startsWith('~/')) {
+    return 'unix';
+  }
+  if (input.includes('\\')) {
+    return 'windows';
+  }
+  if (input.includes('/')) {
+    return 'unix';
+  }
+  return 'relative';
+};
 
-  [C:Projects]\apilibrary\apilibrary.sln            A relative path from the current directory of the C: drive.
-  [A-Z]:[\w\s-.]+
+const detectPath = (value) => detectNormalizedPath(normalizeInput(value));
 
-  Regex intended to check for all of these cases
-  /^([A-Z]:|\\[\w\s-.]+|[\w\s-.]+|..|[A-Z]:[\w\s-.]+)?((\\[\w\s-.]+)+)*((\\)?[\w\s-.]+\.[a-zA-Z0-9]{1,4})$/gm
+const convertPath = (value, mode = 'auto') => {
+  const input = normalizeInput(value);
 
-  Linux filepaths
+  if (!['auto', 'unix', 'windows'].includes(mode)) {
+    throw new Error('Choose a valid conversion direction.');
+  }
 
-  [c]/Users/m_a_j/AppData/Local/Packages/Microsoft.MinecraftUWP_8wekyb3d8bbwe/LocalState/games/com.mojang/minecraftWorlds/VoidTest/db/001469.ldb
-  [a-z]
+  const source = detectNormalizedPath(input);
+  const target = mode === 'auto' ? (source === 'windows' ? 'unix' : 'windows') : mode;
+  let output;
+  if (target === 'unix') {
+    // C:folder and C: depend on the drive's working directory; do not guess.
+    if (WINDOWS_DRIVE.test(input) && !['/', '\\'].includes(input[2])) {
+      throw new Error('Use an absolute drive path, such as C:\\Users\\you.');
+    }
+    output = source === 'windows' ? input.replace(/\\/g, '/') : input;
+    output = output.replace(/^([a-z]):\//i, (_, drive) => `/mnt/${drive.toLowerCase()}/`);
+  } else {
+    output = input.replace(WSL_DRIVE, (_, drive) => `${drive.toUpperCase()}:`).replace(/\//g, '\\');
+    if (WINDOWS_DRIVE.test(output) && output.length === 2) {
+      output += '\\';
+    }
+    if (WINDOWS_UNSUPPORTED.test(output.replace(WINDOWS_DRIVE, ''))) {
+      throw new Error('This path contains characters Windows does not support: < > : " | ? *');
+    }
+  }
+  return { output, target };
+};
 
-  [/Users]/m_a_j/AppData/Local/Packages/Microsoft.MinecraftUWP_8wekyb3d8bbwe/LocalState/games/com.mojang/minecraftWorlds/VoidTest/db/001469.ldb
-  [\/\w\s-.]+
-
-  [m_a_j]/AppData/Local/Packages/Microsoft.MinecraftUWP_8wekyb3d8bbwe/LocalState/games/com.mojang/minecraftWorlds/VoidTest/db/001469.ldb
-  [\w\s-.]+
-
-  [/001469].ldb
-  [\/\w\s-.]+
-
-  001469.ldb
-
-  Output:
-    Windows -> Linux: /mnt/c/Users/m_a_j/AppData/Local/Packages/Microsoft.MinecraftUWP_8wekyb3d8bbwe/LocalState/games/com.mojang/minecraftWorlds/VoidTest/db/001469.ldb
-    Linux -> Windows: C:\Users\m_a_j\AppData\Local\Packages\Microsoft.MinecraftUWP_8wekyb3d8bbwe\LocalState\games\com.mojang\minecraftWorlds\VoidTest\db\001469.ldb
-*/
-
-/* ********* ONLY USED FOR TESTING ************
-const fs = require('fs');
-const path = require('path');
-
-const text = fs.readFileSync(path.join(__dirname, 'path.txt')).toString('utf-8');
-********************************************* */
-
-// TODO: RESEARCH TEMPLATE LITERALS WITH REGULAR EXPRESSIONS TO GET RID OF EXTRA CODE
-
-// filePath validator function
-const validPath = (filePath) => {
-  // select file filePath selector for windows
-  const validWindows = /^(([A-Z]:|\\[\w\s-.]+|[\w\s-.]+|..|[A-Z]:[\w\s-.]+)(\.|\\)?)?(\\[\w\s-.]+\\?)*((\\)?[\w\s-.]+\.[a-zA-Z0-9]{1,4})?$/g;
-  // select file filePath selector for unix
-  const validUnix = /^([a-z])?(\/[\w\s-.]+\/?)*(\/?[\w\s-.]+\.[a-zA-Z0-9]{1,4})?$/g;
-
-  // console.log(filePath.match(validUnix));
-  // console.log(filePath.match(validWindows));
-
-  if (filePath.length === 0) {
+const validPath = (value) => {
+  try {
+    normalizeInput(value);
+    return true;
+  } catch (error) {
     return false;
   }
-
-  if (filePath.match(validWindows) !== null) {
-    // if return for Windows regex match is the same length as the input filePath
-    if (filePath.match(validWindows)[0].length === filePath.length) {
-      // return input filePath
-      return true;
-    }
-  }
-
-  if (filePath.match(validUnix) !== null) {
-    // if return for Unix regex match is the same length as the input filePath
-    if (filePath.match(validUnix)[0].length === filePath.length) {
-      return true;
-    }
-  }
-  // if the filePath doesnt match regex parameters return false
-  return false;
 };
 
-// function to change to a unix filepath
-const updateUnixPath = (filePath) => {
-  const driveLetterColon = /^([a-z]:)/i;
-  const driveLetterNoColon = /^([a-z][^:])/i;
-  const directory = /^([^\\][\w\s-.]+)/;
-
-  if (directory.test(filePath)) {
-    filePath = filePath.replace(/(\\+)/g, '/');
-    return filePath;
+const whichPath = (value) => {
+  try {
+    return convertPath(value).output;
+  } catch (error) {
+    return error.message;
   }
-
-  if (driveLetterColon.test(filePath)) {
-    filePath = filePath.replace(/([a-z])(:)/i, '$1').replace(/(\\+)/g, '/');
-    filePath = filePath.charAt(0).toLowerCase() + filePath.slice(1);
-    filePath = '/mnt/'.concat(filePath);
-    return filePath;
-  }
-
-  if (driveLetterNoColon.test(filePath)) {
-    filePath = filePath.replace(/(\\+)/g, '/');
-    filePath = filePath.charAt(0).toLowerCase() + filePath.slice(1);
-    filePath = '/mnt/'.concat(filePath);
-    return filePath;
-  }
-  filePath = filePath.replace(/(\\+)/g, '/');
-  return filePath;
 };
 
-// function to change to a windows filePath
-const updateWindowsPath = (filePath) => {
-  // starts with /mnt/ or single drive letter
-  const mount = /^(\/mnt)/;
-  const driveLetter = /^((\/)?[a-z]\/)/;
-  // const directory = /^(\/[\w\s-.]+)\//;
-  // const file = /^((\/)?[\w\s-.]+).[a-zA-Z0-9]{1,4}/;
-
-  if (mount.test(filePath)) {
-    filePath = filePath.replace(/^(\/mnt\/)([a-z])/, '$2:').replace(/(\/+)/g, '\\');
-    filePath = filePath.charAt(0).toUpperCase() + filePath.slice(1);
-    return filePath;
-  }
-
-  if (driveLetter.test(filePath)) {
-    filePath = filePath.replace(/^(\/)?([a-z])/, '$2:').replace(/(\/+)/g, '\\');
-    filePath = filePath.charAt(0).toUpperCase() + filePath.slice(1);
-    return filePath;
-  }
-
-  // if (directory.test(filePath) || file.test(filePath)) {
-  //   filePath = filePath.replace(/(\/+)/g, '\\');
-  //   return filePath;
-  // }
-  filePath = filePath.replace(/(\/+)/g, '\\');
-  return filePath;
-};
-
-// function that checks which filePath to switch to
-const whichPath = (filePath) => {
-  // const windows = /([a-z]:)/i;
-  // const unix = /([a-z]\/)/i;
-
-  if (filePath.length === 0 && !validPath(filePath)) {
-    return 'Please enter a file path';
-  }
-  // if filePath is not valid and filePath is not an empty string return invalidity
-  if ((filePath.length > 0 && !validPath(filePath)) || (!filePath.includes('.') && !filePath.includes('/') && !filePath.includes('\\'))) {
-    return 'Not a valid path';
-  }
-
-  // if filePath is Unix
-  if (filePath.includes('/')) {
-    // return windows filePath function result
-    return updateWindowsPath(filePath);
-    // otherwise
-  }
-  // if filePath is Windows
-  if (filePath.includes('\\')) {
-    // return Unix filePath function result
-    return updateUnixPath(filePath);
-  }
-  return filePath;
-};
-
-module.exports = {
-  whichPath,
-  validPath,
-};
+module.exports = { convertPath, detectPath, validPath, whichPath };
