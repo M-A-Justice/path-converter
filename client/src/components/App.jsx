@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import { useState } from 'react';
 import GlobalStyle from '../styles/GlobalStyle';
 import { Shell } from '../styles/App.style';
 import AppHeader from './AppHeader';

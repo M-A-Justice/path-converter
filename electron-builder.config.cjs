@@ -13,6 +13,7 @@ module.exports = {
     'public/theme.js',
     'public/theme.css',
     'public/dist/bundle.js',
+    'public/dist/bundle.js.LICENSE.txt',
     'package.json',
   ],
   asar: true,

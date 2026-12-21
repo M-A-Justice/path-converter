@@ -7,6 +7,7 @@ const ASSETS = new Map([
   ['/theme.js', 'theme.js'],
   ['/theme.css', 'theme.css'],
   ['/dist/bundle.js', 'dist/bundle.js'],
+  ['/dist/bundle.js.LICENSE.txt', 'dist/bundle.js.LICENSE.txt'],
 ]);
 
 function assetForUrl(value) {

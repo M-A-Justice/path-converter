@@ -1,4 +1,3 @@
-import React from 'react';
 const HelpPanel = ({ onClose }) => (
   <aside className="help-panel">
     <strong>One path. A few less keystrokes.</strong>

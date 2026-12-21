@@ -31,9 +31,10 @@ module.exports = [
   {
     files: ['client/src/**/*.{js,jsx}'],
     plugins: { react, 'react-hooks': hooks, 'jsx-a11y': a11y },
-    settings: { react: { version: '16.13' } },
+    settings: { react: { version: 'detect' } },
     rules: {
       ...react.configs.recommended.rules,
+      ...react.configs['jsx-runtime'].rules,
       ...a11y.configs.recommended.rules,
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'error',

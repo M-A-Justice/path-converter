@@ -196,7 +196,27 @@ A Unix path such as `/home/alex` cannot reveal whether it originated in WSL, Lin
 
 Component state stays with its feature: conversion state belongs to PathConverter, search and clearing confirmation belong to HistoryPanel, and theme subscription belongs to ThemeSelect. App connects those components to history and notifications. The five original components are retained for compatibility but are not mounted by the current application.
 
-The UI uses React 16 and Webpack 4. Build commands include the OpenSSL compatibility flag required by Webpack 4 on supported Node.js versions. Dependency changes must preserve compatibility between React and the pinned test renderer and pass both unit tests and desktop smoke checks.
+The UI uses React 18.3, styled-components 6, and Webpack 5 with Babel 7. React uses the concurrent root API and the automatic JSX transform. JavaScript targets currently supported browsers through Babel's `defaults` target. Production builds explicitly use Terser because the Webpack 5.114 default minifier produces an empty React root in this application. Minification remains enabled, and generated third-party license notices are included in desktop packages.
+
+### Dependency maintenance
+
+Direct development dependencies are pinned, and `package-lock.json` records the complete dependency tree. All application libraries are bundled into the renderer; the desktop main process uses only Electron and Node built-ins.
+
+```sh
+npm outdated
+npm audit
+npm run check
+npm run build
+npm run smoke:desktop
+```
+
+Run the smoke test against the production build when changing React, JSX compilation, minification, styles, or drag-and-drop dependencies. The regular code-quality workflow includes a production Electron smoke test, and release jobs run it on every target platform. Source-only component tests do not exercise the minified bundle.
+
+- Keep `react`, `react-dom`, and `react-test-renderer` on the same version. React 18.3 is the current migration baseline; React 19 adoption requires reviewing the deprecated test-renderer API and the component test strategy.
+- Babel 7 supports the synchronous CommonJS JSX test loader. A Babel 8 migration must verify the supported Node.js baseline and the loader's module integration.
+- ESLint 9 matches the React plugin's declared peer dependency range. Update the plugin compatibility requirements before moving to ESLint 10.
+- `react-sortablejs` uses an explicit SortableJS dependency. Verify terminal-handle dragging, touch input, filtered ordering, and saved order after upgrades.
+- Review transitive packaging-tool advisories separately from renderer dependencies. Major overrides must preserve consumers' APIs: tar 8 changes the streaming extraction API used by the current node-gyp dependency. Avoid forcing that override into the packaging tree.
 
 ## Testing
 
@@ -205,7 +225,7 @@ npm test                 # All component, conversion, and theme tests
 npm run test:components  # Component tests only
 ```
 
-Component tests use the Node.js test runner and `react-test-renderer` pinned to the React 16 version used by the app. Babel compiles application JSX in the test process; no production build or running server is needed.
+Component tests use the Node.js test runner and `react-test-renderer` pinned to the React 18.3 version used by the app. Babel compiles application JSX in the test process; no production build or running server is needed.
 
 Component suites live in separate files under `tests/components/`, one file per component. Shared browser fixtures and renderer helpers live in `tests/helpers/component-context.js`; assertions stay in their component suites. Run a single suite with `node --test tests/components/HistoryRow.test.js`.
 

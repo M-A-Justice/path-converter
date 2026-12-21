@@ -13,6 +13,7 @@ test('desktop resolves only bundled renderer assets', () => {
     ['theme.js', 'theme.js'],
     ['theme.css', 'theme.css'],
     ['dist/bundle.js', 'dist/bundle.js'],
+    ['dist/bundle.js.LICENSE.txt', 'dist/bundle.js.LICENSE.txt'],
   ]) {
     assert.equal(assetForUrl(APP_URL + url), path.resolve(__dirname, '../public', filename));
   }

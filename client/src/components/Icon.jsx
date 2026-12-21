@@ -1,4 +1,3 @@
-import React from 'react';
 const Icon = ({ name, size = 18 }) => {
   const shapes = {
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,

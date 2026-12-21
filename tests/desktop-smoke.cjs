@@ -10,6 +10,9 @@ app.commandLine.appendSwitch('headless');
 app.disableHardwareAcceleration();
 const loaded = new Promise((resolve) => {
   app.once('browser-window-created', (_event, window) => {
+    window.webContents.on('console-message', (details) => {
+      if (details.level === 'error') console.error(details.message);
+    });
     window.webContents.once('did-finish-load', () => resolve(window));
   });
 });
@@ -18,6 +21,14 @@ const timeout = setTimeout(() => {
   app.exit(1);
 }, 30000);
 require('../desktop/main.cjs');
+
+async function waitForRenderer(contents, condition) {
+  for (let attempt = 0; attempt < 250; attempt++) {
+    if (await contents.executeJavaScript(condition)) return;
+    await new Promise((resolve) => setTimeout(resolve, 20));
+  }
+  throw new Error(`Renderer did not become ready: ${condition}`);
+}
 
 (async () => {
   let previousClipboard;
@@ -30,13 +41,20 @@ require('../desktop/main.cjs');
     assert.equal(contents.getURL(), 'path-converter://app/');
     assert.equal(contents.getLastWebPreferences().sandbox, true);
     assert.equal(await contents.executeJavaScript('typeof window.require'), 'undefined');
+    await waitForRenderer(contents, "Boolean(document.getElementById('source-path'))");
     previousClipboard = await clipboard.readText();
     await contents.executeJavaScript(`
       const input = document.getElementById('source-path');
       Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, 'C:\\\\Smoke\\\\check.txt');
       input.dispatchEvent(new Event('input', { bubbles: true }));
-      document.querySelector('button[type="submit"]').click();
     `);
+    // React's concurrent root commits the input before the next user action.
+    await waitForRenderer(
+      contents,
+      "document.querySelector('.input-label span')?.textContent === 'Windows path'",
+    );
+    await contents.executeJavaScript('document.querySelector(\'button[type="submit"]\').click()');
+    await waitForRenderer(contents, "Boolean(document.querySelector('.output'))");
     assert.equal(
       await contents.executeJavaScript("document.querySelector('.output').textContent"),
       '/mnt/c/Smoke/check.txt',
@@ -69,6 +87,7 @@ require('../desktop/main.cjs');
       contents.once('did-finish-load', resolve);
       contents.reload();
     });
+    await waitForRenderer(contents, "document.querySelectorAll('.history-row').length === 1");
     assert.equal(
       await contents.executeJavaScript('document.documentElement.dataset.theme'),
       'dark',

@@ -1,4 +1,3 @@
-import React from 'react';
 import { ReactSortable } from 'react-sortablejs';
 import { Swappable, TrashContainer, PathContainer, TrashCan } from '../styles/Draggables.style';
 

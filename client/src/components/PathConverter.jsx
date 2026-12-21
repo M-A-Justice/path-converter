@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 import { convertPath } from '../../../server/scripts/index';
 import Icon from './Icon';
