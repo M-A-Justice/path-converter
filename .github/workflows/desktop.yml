@@ -98,6 +98,16 @@ jobs:
           sudo apt-get install -y xvfb libgtk-3-0 libnss3 libasound2
       - run: npm run test:components
       - run: npm run build
+      - name: Cache Electron runtime downloads
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/electron-cache
+          key: electron-${{ runner.os }}-${{ matrix.arch }}-${{ hashFiles('package-lock.json') }}
+      - name: Install Electron runtime with retries
+        env:
+          electron_config_cache: ${{ runner.temp }}/electron-cache
+          ELECTRON_INSTALL_ARCH: ${{ matrix.arch }}
+        run: npm run setup:electron
       - name: Smoke test native desktop app
         if: runner.os != 'Linux'
         run: npm run smoke:desktop
@@ -120,6 +130,7 @@ jobs:
           NODE
       - name: Build platform downloads
         env:
+          ELECTRON_CACHE: ${{ runner.temp }}/electron-cache
           CSC_LINK: ${{ matrix.platform == 'mac' && secrets.MACOS_CERTIFICATE || '' }}
           CSC_KEY_PASSWORD: ${{ matrix.platform == 'mac' && secrets.MACOS_CERTIFICATE_PASSWORD || '' }}
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}

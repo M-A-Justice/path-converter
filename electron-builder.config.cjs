@@ -1,4 +1,10 @@
-﻿const macSigning = Boolean(process.env.CSC_LINK);
+// GitHub sets missing optional secrets to empty strings. electron-builder treats
+// an empty certificate link as the working directory, which fails with "not a file".
+for (const name of ['CSC_LINK', 'WIN_CSC_LINK']) {
+  if (typeof process.env[name] === 'string' && !process.env[name].trim()) delete process.env[name];
+}
+
+const macSigning = Boolean(process.env.CSC_LINK);
 const notarize = Boolean(
   process.env.APPLE_API_KEY && process.env.APPLE_API_KEY_ID && process.env.APPLE_API_ISSUER,
 );

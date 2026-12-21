@@ -22,7 +22,8 @@
     "dist:win": "npm run build && electron-builder --config electron-builder.config.cjs --win portable --publish never",
     "dist:mac": "npm run build && electron-builder --config electron-builder.config.cjs --mac dmg zip --publish never",
     "dist:linux": "npm run build && electron-builder --config electron-builder.config.cjs --linux AppImage tar.gz --publish never",
-    "smoke:desktop": "electron tests/desktop-smoke.cjs"
+    "smoke:desktop": "electron tests/desktop-smoke.cjs",
+    "setup:electron": "node scripts/install-electron.cjs"
   },
   "keywords": [],
   "author": "",

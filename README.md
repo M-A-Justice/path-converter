@@ -70,7 +70,7 @@ npm ci
 npm start
 ```
 
-This builds the UI and opens Electron. No web server is started. Electron downloads its runtime on first use if it is not already cached. For UI development, run `npm run react-dev` in one terminal and `npx electron .` in another; reload the window after changes.
+This builds the UI and opens Electron. No web server is started. Electron downloads its runtime on first use if it is not already cached. `npm run setup:electron` explicitly installs the runtime using Electron's official installer, with IPv4-first DNS resolution and up to three attempts for transient failures. For UI development, run `npm run react-dev` in one terminal and `npx electron .` in another; reload the window after changes.
 
 ### Build desktop packages
 
@@ -97,7 +97,7 @@ The Windows portable launcher extracts its runtime when opened. Preferences and 
    git push origin v1.0.0
    ```
 
-The **Desktop releases** workflow runs native Windows, macOS, and Linux jobs for both x64 and ARM64. Each job runs component tests and a real Electron smoke check before packaging. Linux tests use Xvfb. The publish job waits for all six jobs, checks all ten download files, generates `SHA256SUMS.txt`, uploads to a draft release, and publishes only after every upload succeeds. A failed upload leaves a draft rather than exposing a partial release. Published releases are not overwritten; use a new version for changes.
+The **Desktop releases** workflow runs native Windows, macOS, and Linux jobs for both x64 and ARM64. Each job runs component tests and a real Electron smoke check before packaging. Runtime downloads are cached per OS, CPU architecture, and lockfile; a separate installation step retries failed downloads before starting Electron. Linux tests use Xvfb. The publish job waits for all six jobs, checks all ten download files, generates `SHA256SUMS.txt`, uploads to a draft release, and publishes only after every upload succeeds. A failed upload leaves a draft rather than exposing a partial release. Published releases are not overwritten; use a new version for changes.
 
 For a build preview, run **Actions > Desktop releases > Run workflow** and leave **publish** unchecked. For a manual release, select an existing version tag in **release_tag** and check **publish**. The workflow verifies that the tag points to the tested commit. Preview artifacts are retained for seven days. Stable releases update the README's `releases/latest/download/...` links automatically; prereleases do not replace the latest stable release.
 
@@ -108,7 +108,7 @@ No personal GitHub token is required in CI: only the publish job receives `conte
 - `APPLE_API_KEY_BASE64`: base64-encoded App Store Connect API private key (.p8).
 - `APPLE_API_KEY_ID` and `APPLE_API_ISSUER`: the corresponding key and issuer IDs.
 
-Without these secrets, macOS packages use an explicit ad-hoc signature and skip notarization. Standard trusted macOS distribution requires the Developer ID certificate and notarization credentials. Windows code signing is not configured.
+Blank certificate-link environment variables are treated as absent, so unset optional secrets do not become certificate directory paths. Without these secrets, macOS packages use an explicit ad-hoc signature and skip notarization. Standard trusted macOS distribution requires the Developer ID certificate and notarization credentials. Windows code signing is not configured.
 
 ### Browser preview
 
